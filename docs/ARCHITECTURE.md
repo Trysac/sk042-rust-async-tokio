@@ -1,31 +1,9 @@
 # Architecture
 
-## Purpose
+## Overview
 
-`trysac-rust-async-tokio` is a small, dependency-free Rust library: Review async Rust with tokio: blocking calls in the runtime, cancellation safety in select!, locks across await, unbounded channels, backpressure and shutdown. Use on async fn and tokio tasks
+`rust-async-tokio` is structured into three layers:
 
-## Shape
-
-```text
-caller code --> crate rust_async_tokio (src/lib.rs)
-                    |
-                    +-- pure functions, no I/O, no global mutable state
-                    +-- private modules under src/ (optional)
-```
-
-- **Public API**: every `pub` item reachable from `src/lib.rs`. Private modules and `pub(crate)` items
-  may change without a major version.
-- **Errors**: invalid input returns `Err` with the crate's `Error` enum (`#[non_exhaustive]`, so new
-  variants are not breaking). The library never panics on input, prints or exits.
-- **Side effects**: none. If a feature needs I/O, accept a trait (`std::io::Read` or a small custom
-  one) instead of opening resources, and record the choice in an ADR.
-- **Safety**: `unsafe` code is forbidden by the crate's lints.
-
-## Quality contract
-
-`scripts/check` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
-
-## Decisions
-
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+1. **Lexical Sanitizer (`src/lexer.rs`)**: Strips line and nested block comments, masks string and character literals while preserving 1-based line numbers, and verifies balanced delimiters up to `MAX_AST_DEPTH` (128).
+2. **Syntax & Rule Engine (`src/rules.rs`)**: Validates function declarations and item structure, identifies `async` and `spawn_blocking` lexical spans, and executes rules `SK042-R01` through `SK042-R07`.
+3. **Deterministic Reporter & CLI (`src/lib.rs`, `src/bin/rust-async-tokio.rs`)**: Walks directories in sorted order, filters findings by `--min-severity`, and formats reports in JSON (`--format json`) or Markdown (`--format md`).

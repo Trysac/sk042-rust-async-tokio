@@ -1,42 +1,55 @@
 # rust-async-tokio
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/sk042-rust-async-tokio/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/sk042-rust-async-tokio/actions/workflows/ci.yml)
-
-Review async Rust with tokio: blocking calls in the runtime, cancellation safety in select!, locks across await, unbounded channels, backpressure and shutdown. Use on async fn and tokio tasks
-
-## Problem
-
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+Deterministic static analyzer and agent skill for reviewing async Rust services built with Tokio (`SK042-R01` through `SK042-R07`).
 
 ## Install
 
 ```sh
-cargo add trysac-rust-async-tokio --git https://github.com/Trysac/sk042-rust-async-tokio
+cargo install --path .
 ```
-
-Requires Rust 1.88 or newer. No dependencies outside the standard library.
 
 ## Usage
 
-```rust
-use rust_async_tokio::{Error, normalize};
+CLI execution on a project directory or file:
 
-// normalize trims surrounding whitespace and lower-cases the text.
-assert_eq!(normalize("  Hello World ").as_deref(), Ok("hello world"));
-
-// Blank input is rejected explicitly instead of returning an empty string.
-assert_eq!(rust_async_tokio::normalize("   "), Err(Error::Blank));
+```sh
+rust-async-tokio check src/ --format json --min-severity low
 ```
 
-## Documentation
+Example output (`--format json`):
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+```json
+{
+  "findings": [
+    {
+      "file": "src/lib.rs",
+      "line": 2,
+      "column": 5,
+      "rule_id": "SK042-R01",
+      "severity": "high",
+      "message": "blocking call `std::thread::sleep` inside async context stalls the Tokio worker thread",
+      "suggestion": "Use tokio::time::sleep, tokio::fs, or offload blocking work via tokio::task::spawn_blocking."
+    }
+  ]
+}
+```
 
-## License
+Library usage:
 
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+```rust
+use rust_async_tokio::{RuleId, analyze_source};
+
+let src = "pub async fn work() { std::thread::sleep(std::time::Duration::from_secs(1)); }";
+let findings = analyze_source("work.rs", src).unwrap();
+assert_eq!(findings[0].rule_id, RuleId::R01BlockingInAsync);
+```
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | No findings detected at or above `--min-severity` |
+| `1` | One or more findings detected |
+| `2` | Usage error, unreadable path, safety limit exceeded, or Rust syntax error |
+
+[Security details](docs/SECURITY.md)
