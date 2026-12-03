@@ -2,23 +2,13 @@
 
 ## Threat model
 
-`trysac-rust-async-tokio` is a pure library without I/O. The main risks are:
+`rust-async-tokio` is a pure Rust library without dependencies, network access, or runtime file system mutations. 
 
-- **Supply chain**: a compromised dependency or CI action. Mitigation: standard library only,
-  `Cargo.lock` with crates.io checksums and `--locked` builds, `cargo-audit` (RustSec) and
-  OSV-Scanner in the gates, Dependabot weekly updates, actions pinned by commit SHA, minimal
-  workflow permissions.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` files are git-ignored.
-- **Insecure code**: memory unsafety, disabled TLS verification, command injection. Mitigation:
-  `unsafe_code = "forbid"` in `Cargo.toml`, clippy with `-D warnings`, and the factory's Semgrep
-  rules (`.semgrep/factory-rules.yml`, `nosemgrep` ignored); fix the code instead of silencing it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and return
-  explicit errors; never panic on input; never spawn a shell with untrusted data.
+### Defended
+- **Input validation**: The code validates file size (2 MiB limit) and AST delimiter nesting depth (128 limit) to prevent stack overflow or memory exhaustion on malicious inputs.
+- **No arbitrary execution**: The analyzer parses source code using lexical analysis and pattern matching. It does not execute the user's code, nor does it spawn external processes or evaluate macros/procedural macros.
+- **Path safety**: The analyzer recursively crawls directories but honors standard constraints to avoid deep recursion or cycles.
 
-## Publishing
-
-Releases are git tags; publishing to crates.io needs a registry token, which is never stored in the
-repository.
-
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+### Not defended
+- **Malicious source code**: Like any static analyzer, this tool operates on untrusted input files. While it prevents memory exhaustion via limits, it does not sandbox the parser environment beyond the operating system's standard protections.
+- **External dependencies**: The project is designed for zero-dependency operation in the core logic, minimizing supply chain risk.

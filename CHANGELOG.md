@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added `rust-async-tokio` CLI, library analyzer (`SK042-R01`..`SK042-R07`), Lite skill scripts, and documentation.
 - Initial project structure from the factory utility template.
