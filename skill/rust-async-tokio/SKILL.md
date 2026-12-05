@@ -1,6 +1,8 @@
 ---
 name: rust-async-tokio
 description: "Review async Rust with tokio: blocking calls in the runtime, cancellation safety in select!, locks across await, unbounded channels, backpressure and shutdown. Use on async fn and tokio tasks."
+metadata:
+  version: "1.0.0"
 ---
 
 # rust-async-tokio (Lite Skill)
@@ -11,6 +13,14 @@ Activate this skill when reviewing or debugging async Rust code using Tokio, esp
 - Investigating runtime stalls, high tail latency, or deadlocks under load.
 - Inspecting `async fn`, `tokio::spawn`, `tokio::select!`, or `mpsc::unbounded_channel`.
 - Checking for `std::thread::sleep`, blocking `std::fs` calls, or `std::sync::MutexGuard` held across `.await`.
+
+## When NOT to use
+
+- Synchronous Rust or async runtimes other than tokio: the rules target tokio.
+- Error types and unwrap use: use error-handling-review.
+- Concurrency in Go, JVM or C#: use concurrency-review.
+- Checking that crate APIs exist with the signatures used: use api-hallucination-check.
+- Runtime profiling of a stalled service: use tokio-console or a profiler; this review is static.
 
 ## Agent Flow
 
