@@ -8,6 +8,18 @@ Deterministic static analyzer and agent skill for reviewing async Rust services 
 cargo install --path .
 ```
 
+## Use it in an agent
+
+The skill is the folder `skill/rust-async-tokio/`. Copy it to where your agent looks for skills; for Claude Code:
+
+```sh
+git clone --depth 1 https://github.com/Trysac/sk042-rust-async-tokio.git
+mkdir -p ~/.claude/skills
+cp -r sk042-rust-async-tokio/skill/rust-async-tokio ~/.claude/skills/
+```
+
+Start a new session and ask for the task ("Review the tokio tasks in this service.") or call it by name: `/rust-async-tokio`.
+
 ## Usage
 
 CLI execution on a project directory or file:

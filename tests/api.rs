@@ -303,7 +303,7 @@ fn docs_and_lite_skill_contracts() {
     let skill_md = fs::read_to_string("skill/rust-async-tokio/SKILL.md").expect("read SKILL.md");
     assert!(skill_md.contains("name: rust-async-tokio"));
     assert!(skill_md.contains(
-        "description: \"Review async Rust with tokio: blocking calls in the runtime, cancellation safety in select!, locks across await, unbounded channels, backpressure and shutdown. Use on async fn and tokio tasks.\""
+        "description: \"Review async Rust with tokio: blocking calls in the runtime, cancellation safety in select!, locks across await, unbounded channels, backpressure, shutdown. Use when async fn or tokio tasks change, or on runtime stalls.\""
     ));
 
     let (pos_dir, pos_path) = copy_fixture_to_temp("r01_positive.rs");
